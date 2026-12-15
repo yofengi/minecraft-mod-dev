@@ -1,6 +1,6 @@
 {
   "name": "minecraft-mod-dev",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Build and test Minecraft mods using local Forge and NeoForge probes.",
   "author": {
     "name": "yofengi",

@@ -23,7 +23,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mcdev-codex-and-dsh
-          path: dist/v0.7.0/*
+          path: dist/v*/*
+          if-no-files-found: error
 
   probe:
     runs-on: windows-latest

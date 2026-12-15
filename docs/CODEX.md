@@ -1,28 +1,34 @@
 # Codex 插件
 
-v0.7.0 提供本地 Codex 插件，包含 14 个 MCP 工具和 Minecraft 开发技能。DSH 入口仍可使用，两者共享工具实现及游戏探针。
+v0.7.1 修复了插件安装成功后 Codex 无法加载 14 个 Minecraft 工具的问题。已有的 Forge 和 NeoForge 探针无需更换。
 
 ## 安装
 
 需要 Node.js **22.16 或更新版本**，且 `node` 在 PATH 中。游戏开发还需要对应 JDK：Forge 1.20.1 使用 JDK 17，Forge/NeoForge 26.1.2 使用 JDK 25。
 
-使用支持插件命令的 Codex CLI：
+如果之前按 `--ref v0.7.0` 安装，刷新市场仍会停留在旧标签。先执行下面的命令移除本插件的旧市场来源。首次安装可跳过这一步。
 
 ```powershell
-codex plugin marketplace add yofengi/minecraft-mod-dev --ref v0.7.0
+codex plugin marketplace remove minecraft-mod-dev-plugins
+```
+
+使用支持插件命令的 Codex CLI 安装修复版。
+
+```powershell
+codex plugin marketplace add yofengi/minecraft-mod-dev --ref v0.7.1
 codex plugin add minecraft-mod-dev@minecraft-mod-dev-plugins
 ```
 
-重新打开 Codex 聊天，使插件工具和技能加载。桌面端也可在插件列表中选择 `Minecraft Mod Dev`。GitHub 市场是本项目的分发方式；本项目未提交官方公共插件目录。
+安装后打开新聊天，确认 Minecraft Mod Dev 的 14 个工具已加载。桌面端也可在插件列表中选择 `Minecraft Mod Dev`。本项目通过 GitHub 市场分发。
 
-离线包可从 [v0.7.0 Releases](https://github.com/yofengi/minecraft-mod-dev/releases/tag/v0.7.0) 下载 `minecraft-mod-dev-codex-0.7.0.zip`。解压后将其中的 `minecraft-mod-dev-codex` 目录添加为本地市场：
+也可以从 [v0.7.1 发布页](https://github.com/yofengi/minecraft-mod-dev/releases/tag/v0.7.1) 下载 `minecraft-mod-dev-codex-0.7.1.zip`，解压后将其中的 `minecraft-mod-dev-codex` 目录添加为本地市场。
 
 ```powershell
 codex plugin marketplace add '<解压路径>/minecraft-mod-dev-codex'
 codex plugin add minecraft-mod-dev@minecraft-mod-dev-plugins
 ```
 
-插件内的 `server.cjs` 已包含 MCP SDK 和运行依赖，无需在安装目录执行 npm install。`minecraft-mod-dev-0.7.0.zip` 是另一个 DSH 包，不用于 Codex 安装。
+插件内的 `server.cjs` 已包含 MCP SDK 和运行依赖，无需在安装目录执行 npm install。`minecraft-mod-dev-0.7.1.zip` 是另一个 DSH 包，不用于 Codex 安装。
 
 ## 连接 Minecraft
 
@@ -49,7 +55,7 @@ codex plugin add minecraft-mod-dev@minecraft-mod-dev-plugins
 
 截图工具返回 PNG 图片和文件元数据，支持的图片上限为 16 MiB。其他 JSON 结果同时作为文字与 MCP `structuredContent` 返回。参数错误、探针错误、构建失败和场景断言失败会标记 `isError`。`result: 0` 是 Minecraft 命令结果，不自动等于构建失败；场景 warnings 仍需检查。
 
-MCP 配置为长构建设置 1200 秒工具超时。游戏内操作会改变世界和背包，功能验证应使用独立测试世界。已有授权范围内的工作可正常执行，技能不要求额外的通用审批流程。
+长构建的调用超时由宿主控制。Codex 的插件加载器会拒绝带有 `startup_timeout_sec` 或 `tool_timeout_sec` 的 stdio 配置，导致所有工具无法注册。游戏内操作会改变世界和背包，功能验证应使用独立测试世界。已有授权范围内的工作可正常执行，技能不要求额外的通用审批流程。
 
 ## 从源码验证
 
@@ -59,7 +65,7 @@ npm test
 python scripts/package-release.py --plugins-only
 ```
 
-省略 `--plugins-only` 会把本地构建好的两个 26.1.2 探针一并打包到 `dist/v0.7.0/`。完整游戏验证需要可丢弃的 Gradle 运行目录、已配置的 EULA/端口，以及对应 JDK：
+省略 `--plugins-only` 会把本地构建好的两个 26.1.2 探针一并打包到 `dist/v0.7.1/`。完整游戏验证需要可丢弃的 Gradle 运行目录、已配置的 EULA/端口，以及对应 JDK：
 
 ```powershell
 node lab/tools/smoke_mcp.mjs '<Gradle工程绝对路径>' '<JDK25绝对路径>' 25566

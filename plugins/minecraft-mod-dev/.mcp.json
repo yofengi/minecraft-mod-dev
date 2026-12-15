@@ -6,9 +6,7 @@
       "args": [
         "${PLUGIN_ROOT}/server.cjs"
       ],
-      "cwd": "${PLUGIN_ROOT}",
-      "startup_timeout_sec": 20,
-      "tool_timeout_sec": 1200
+      "cwd": "${PLUGIN_ROOT}"
     }
   }
 }

@@ -22,7 +22,13 @@ test('marketplace package references are portable and have matching compatibilit
   assert.equal(legacy.requires_local_executor, true);
   const { $schema, ...mcp } = json(join(root, 'mcp.json'));
   assert.deepEqual(mcp, json(join(root, '.mcp.json')));
-  assert.ok(mcp.mcpServers.minecraft.tool_timeout_sec >= 900);
+  // Codex rejects unknown stdio fields before it even starts Node.
+  assert.deepEqual(mcp.mcpServers.minecraft, {
+    type: 'stdio',
+    command: 'node',
+    args: ['${PLUGIN_ROOT}/server.cjs'],
+    cwd: '${PLUGIN_ROOT}',
+  });
   for (const relative of [legacy.mcpServers, legacy.interface.composerIcon, `${legacy.skills}/minecraft-mod-dev/SKILL.md`]) {
     assert.ok(relative.startsWith('./') && !relative.includes('..'));
     assert.ok(existsSync(join(root, relative)), relative);
@@ -35,8 +41,10 @@ test('copied release bundle starts outside repository without node_modules', asy
   cpSync(root, copy, { recursive: true });
   assert.equal(existsSync(join(dir, 'node_modules')), false);
   const config = json(join(copy, '.mcp.json')).mcpServers.minecraft;
-  const args = config.args.map((value) => value.replaceAll('${PLUGIN_ROOT}', copy));
-  const transport = new StdioClientTransport({ command: process.execPath, args, cwd: copy, stderr: 'pipe' });
+  const expand = (value) => value.replaceAll('${PLUGIN_ROOT}', copy);
+  const transport = new StdioClientTransport({
+    command: config.command, args: config.args.map(expand), cwd: expand(config.cwd), stderr: 'pipe',
+  });
   const client = new Client({ name: 'release-test', version: '1.0.0' });
   t.after(async () => {
     await client.close();

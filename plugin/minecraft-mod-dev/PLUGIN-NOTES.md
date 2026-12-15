@@ -1,4 +1,8 @@
-# minecraft-mod-dev plugin v0.7.0
+# minecraft-mod-dev plugin v0.7.1
+
+## v0.7.1（2026-12-16）
+
+- 同步 Codex 插件修复版的版本号，DSH 工具和游戏探针保持不变。
 
 ## v0.7.0（2026-10-25）
 
